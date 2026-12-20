@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VROLYTH</title>
+<style>
+:root{--bg:#1b2838;--dark:#171a21;--panel:#16202d;--panel2:#1f2e3f;--blue:#66c0f4;--text:#c6d4df;--muted:#8f98a0;--g1:#75b022;--g2:#588a1b;--line:#2a475e;--red:#c0392b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at top,#2a475e 0,#1b2838 420px) no-repeat,#1b2838;color:var(--text);font:14px/1.5 "Motiva Sans",Arial,Helvetica,sans-serif;min-height:100vh}
+a{color:var(--blue);text-decoration:none}
+a:hover{color:#fff}
+button,input,textarea,select{font:inherit}
+.topbar{background:var(--dark);height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 max(16px,calc((100% - 1000px)/2))}
+.logo{font-size:26px;font-weight:800;letter-spacing:6px;color:#fff}
+.logo span{color:var(--blue)}
+.userbox{display:flex;align-items:center;gap:10px;font-size:13px}
+.avatar{width:32px;height:32px;border-radius:3px;background:linear-gradient(135deg,#3b6e8f,#1b3a52);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;overflow:hidden;flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar.big{width:128px;height:128px;font-size:52px;border:2px solid var(--blue)}
+.linkbtn{background:none;border:0;color:var(--muted);cursor:pointer;padding:0}
+.linkbtn:hover{color:#fff}
+.btn-install{background:#5c7e10;color:#d2efa9;border:0;padding:6px 14px;border-radius:2px;cursor:pointer}
+.nav{background:var(--dark);border-top:1px solid #000;padding:0 max(16px,calc((100% - 1000px)/2));display:flex;gap:4px;flex-wrap:wrap}
+.nav a{display:block;padding:10px 16px;color:#b8b6b4;font-weight:700;letter-spacing:1px;font-size:13px;text-transform:uppercase}
+.nav a:hover,.nav a.active{color:#fff;background:linear-gradient(#2a475e,#1b2838)}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1,h2,h3{color:#fff;font-weight:400;margin:0 0 10px}
+h2.sec{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#fff;margin:26px 0 8px;font-weight:700}
+.btn{display:inline-block;border:0;cursor:pointer;color:#d2efa9;background:linear-gradient(to right,var(--g1),var(--g2));padding:8px 18px;border-radius:2px;font-size:14px}
+.btn:hover{color:#fff;filter:brightness(1.15)}
+.btn.blue{background:linear-gradient(to right,#06bfff,#2d73ff);color:#fff}
+.btn.grey{background:rgba(103,193,245,.2);color:var(--blue)}
+.btn.grey:hover{background:rgba(103,193,245,.35);color:#fff}
+.btn.red{background:linear-gradient(to right,#c0392b,#8e2b20);color:#fff}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn.big{padding:12px 34px;font-size:18px}
+.btn:disabled{opacity:.5;cursor:default}
+.panel{background:rgba(0,0,0,.25);border-radius:3px;padding:16px}
+/* carousel */
+.car{display:flex;gap:6px;height:353px}
+.car-main{position:relative;flex:1;background:linear-gradient(135deg,#27425a,#12202e);border-radius:3px;overflow:hidden;display:block;min-width:0}
+.car-main img{width:100%;height:100%;object-fit:cover;display:block}
+.car-over{position:absolute;left:0;right:0;bottom:0;padding:40px 18px 14px;background:linear-gradient(transparent,rgba(0,0,0,.9))}
+.car-over h3{font-size:26px;margin:0}
+.car-side{width:200px;display:flex;flex-direction:column;gap:3px;flex:none}
+.car-item{flex:1;background:rgba(0,0,0,.3);border:0;color:var(--text);text-align:left;padding:6px 10px;cursor:pointer;border-radius:2px;min-height:0;overflow:hidden;font-size:13px}
+.car-item.on,.car-item:hover{background:rgba(103,193,245,.3);color:#fff}
+/* grid */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 10px}
+.input,.toolbar input,select{background:rgba(0,0,0,.35);border:1px solid #000;color:#fff;padding:8px 10px;border-radius:2px;outline:none}
+.input:focus,select:focus{border-color:var(--blue)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:rgba(103,193,245,.15);color:var(--blue);border:0;padding:4px 10px;border-radius:2px;cursor:pointer;font-size:12px}
+.chip.on,.chip:hover{background:var(--blue);color:#0e1c2a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{display:block;background:rgba(0,0,0,.28);border-radius:3px;overflow:hidden;color:var(--text);transition:.15s}
+.card:hover{background:rgba(103,193,245,.2);transform:translateY(-2px);color:#fff}
+.cimg{aspect-ratio:460/215;background:linear-gradient(135deg,#27425a,#12202e);overflow:hidden}
+.cimg img{width:100%;height:100%;object-fit:cover;display:block}
+.cinfo{padding:8px 10px}
+.ctitle{color:#fff;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctags{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.price{display:inline-block;background:rgba(0,0,0,.45);color:#beee11;padding:2px 8px;border-radius:2px;font-size:13px}
+.cprice{padding:0 10px 10px}
+.tag{display:inline-block;background:rgba(103,193,245,.2);color:var(--blue);padding:1px 8px;border-radius:2px;margin:0 4px 4px 0;font-size:12px}
+.empty{padding:50px 10px;text-align:center;color:var(--muted)}
+/* game page */
+.gtitle{font-size:28px;margin:4px 0 14px;color:#fff}
+.gwrap{display:flex;gap:16px;flex-wrap:wrap}
+.gmedia{flex:1 1 560px;min-width:0}
+.gmain{aspect-ratio:16/9;background:linear-gradient(135deg,#27425a,#12202e);border-radius:3px;overflow:hidden}
+.gmain img{width:100%;height:100%;object-fit:cover;display:block}
+.shots{display:flex;gap:6px;margin-top:6px;overflow-x:auto;padding-bottom:4px}
+.shots img{height:64px;aspect-ratio:16/9;object-fit:cover;cursor:pointer;opacity:.7;border-radius:2px}
+.shots img:hover{opacity:1}
+.gside{flex:1 1 280px;max-width:320px}
+.gside .hdr{width:100%;aspect-ratio:460/215;object-fit:cover;border-radius:2px;background:#12202e;display:block}
+.meta{margin:10px 0;font-size:13px;color:var(--muted)}
+.meta b{color:#8ba6b6;font-weight:400}
+.buybox{background:linear-gradient(to right,#1f3a50,#16293a);margin-top:22px;padding:16px;border-radius:3px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.buybox h3{font-size:18px;margin:0}
+.desc{white-space:pre-wrap;margin-top:14px}
+/* library */
+.lib{display:flex;gap:0;min-height:540px;background:rgba(0,0,0,.25);border-radius:3px;overflow:hidden}
+.lib-side{width:260px;background:var(--panel);flex:none;display:flex;flex-direction:column}
+.lib-side input{margin:10px;width:calc(100% - 20px)}
+.lib-list{overflow-y:auto;flex:1;max-height:600px}
+.lib-item{display:flex;gap:8px;align-items:center;padding:6px 10px;color:var(--text);font-size:14px}
+.lib-item:hover{background:#2a3b4d}
+.lib-item.on{background:#3d5a73;color:#fff}
+.lib-item .mini{width:30px;height:16px;object-fit:cover;background:#12202e;flex:none}
+.lib-main{flex:1;min-width:0}
+.lib-hero{height:240px;background:linear-gradient(135deg,#27425a,#12202e);position:relative}
+.lib-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.lib-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,#1b2838)}
+.lib-body{padding:0 20px 20px;margin-top:-50px;position:relative;z-index:1}
+.lib-body h1{font-size:34px;text-shadow:0 2px 6px #000}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+@media(max-width:700px){.lib{flex-direction:column}.lib-side{width:100%}.car{height:auto;flex-direction:column}.car-main{height:220px}.car-side{width:100%;flex-direction:row;height:50px}.gside{max-width:none}}
+/* profile */
+.prof{display:flex;gap:24px;flex-wrap:wrap}
+.prof-left{text-align:center;width:180px}
+.stats{display:flex;gap:26px;margin:10px 0}
+.stats div b{display:block;font-size:22px;color:#fff;font-weight:400}
+.badge{display:inline-block;background:#d2a516;color:#1a1200;font-size:11px;font-weight:700;padding:1px 7px;border-radius:2px;margin-left:6px;vertical-align:middle}
+.field{margin-bottom:12px}
+.field label{display:block;color:#8ba6b6;font-size:12px;text-transform:uppercase;margin-bottom:3px;letter-spacing:.5px}
+.field input[type=text],.field input[type=email],.field input[type=password],.field input[type=number],.field input[type=date],.field textarea{width:100%;background:rgba(0,0,0,.4);border:1px solid #000;color:#fff;padding:8px 10px;border-radius:2px;outline:none}
+.field input:focus,.field textarea:focus{border-color:var(--blue)}
+.field textarea{min-height:90px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.row2{grid-template-columns:1fr}}
+/* admin */
+.tabs{display:flex;gap:4px;margin-bottom:14px}
+.tabs button{background:rgba(0,0,0,.3);border:0;color:var(--text);padding:8px 18px;cursor:pointer;border-radius:2px}
+.tabs button.on{background:var(--blue);color:#0e1c2a;font-weight:700}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;color:#8ba6b6;font-size:12px;text-transform:uppercase;padding:6px 8px}
+td{padding:6px 8px;border-top:1px solid #1c2c3b;vertical-align:middle}
+td .thumb{width:80px;height:38px;object-fit:cover;background:#12202e;display:block}
+.scroll{overflow-x:auto}
+/* modal & toast */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#modal.open{display:flex}
+.mbox{background:linear-gradient(#2a475e,#1b2838);width:400px;max-width:100%;padding:24px;border-radius:3px;box-shadow:0 0 30px #000;position:relative}
+.mbox .x{position:absolute;top:8px;right:12px;font-size:22px}
+.msg{background:rgba(103,193,245,.15);padding:8px 10px;margin-bottom:12px;border-left:3px solid var(--blue);font-size:13px}
+.msg.err{background:rgba(192,57,43,.25);border-color:var(--red);color:#ffb4a8}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000c;border:1px solid var(--blue);color:#fff;padding:10px 18px;border-radius:3px;z-index:60;display:none;max-width:90%}
+.note{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="#/store" class="logo">VROLY<span>TH</span></a>
+  <div class="userbox" id="userbox"></div>
+</div>
+<div class="nav" id="nav"></div>
+<main id="app"><div class="empty">Loading…</div></main>
+
+<div id="modal"><div class="mbox" id="mbox"></div></div>
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCOKf7zOleVT3VFFKqW3thexuFenN-spac",
+  authDomain: "vrolyth.firebaseapp.com",
+  projectId: "vrolyth",
+  storageBucket: "vrolyth.firebasestorage.app",
+  messagingSenderId: "1051663925565",
+  appId: "1:1051663925565:web:b0ab8bcd872b3756d84554"
+};
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => { try { const x = new URL(String(u || '').trim()); return (x.protocol === 'http:' || x.protocol === 'https:') ? x.href : ''; } catch { return ''; } };
+const img = (u, alt = '') => { const s = safeUrl(u); return s ? `<img src="${esc(s)}" alt="${esc(alt)}" loading="lazy" onerror="this.remove()">` : ''; };
+const fmtPrice = p => Number(p) > 0 ? '$' + Number(p).toFixed(2) : 'Free to Play';
+const fmtDate = ts => { try { const d = ts?.toDate ? ts.toDate() : null; return d ? d.toLocaleDateString() : '—'; } catch { return '—'; } };
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', 3500); }
+function dbErr(e) {
+  console.error(e);
+  if (e && e.code === 'permission-denied') toast('Permission denied. Check that the Firestore security rules are published (see setup notes).');
+  else toast((e && e.message) || 'Something went wrong');
+}
+
+/* ---------- state ---------- */
+let user = null, profile = null, authReady = false;
+let games = [], library = new Set(), wishlist = new Set();
+let usersList = [];
+let storeQ = '', storeGenre = '', libQ = '';
+let carIdx = 0, carList = [], carTimer = null;
+let adminTab = 'games', editing = null;
+const isAdmin = () => !!(profile && profile.admin === true);
+const gameById = id => games.find(g => g.id === id);
+
+/* ---------- data ---------- */
+async function loadGames() {
+  const snap = await getDocs(collection(db, 'games'));
+  games = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+}
+async function loadUserData() {
+  library = new Set(); wishlist = new Set();
+  if (!user) return;
+  const [l, w] = await Promise.all([
+    getDocs(collection(db, 'users', user.uid, 'library')),
+    getDocs(collection(db, 'users', user.uid, 'wishlist'))
+  ]);
+  l.forEach(d => library.add(d.id));
+  w.forEach(d => wishlist.add(d.id));
+}
+async function loadUsers() {
+  const snap = await getDocs(collection(db, 'users'));
+  usersList = snap.docs.map(d => ({ uid: d.id, ...d.data() })).sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+}
+
+let pendingName = '';
+async function ensureProfile(u) {
+  const ref = doc(db, 'users', u.uid);
+  const snap = await getDoc(ref);
+  if (snap.exists()) { profile = { uid: u.uid, ...snap.data() }; return; }
+  const username = (pendingName || u.displayName || (u.email || 'player').split('@')[0]).slice(0, 32);
+  const base = { username, email: u.email || '', bio: '', avatarUrl: '', admin: false, createdAt: serverTimestamp() };
+  // The very first account to ever register becomes admin (enforced by security rules via meta/bootstrap).
+  const bootRef = doc(db, 'meta', 'bootstrap');
+  const boot = await getDoc(bootRef);
+  if (!boot.exists()) {
+    try {
+      const batch = writeBatch(db);
+      batch.set(bootRef, { uid: u.uid, createdAt: serverTimestamp() });
+      batch.set(ref, { ...base, admin: true });
+      await batch.commit();
+    } catch (e) {
+      console.warn('Admin bootstrap failed, creating normal account', e);
+      await setDoc(ref, base);
+    }
+  } else {
+    await setDoc(ref, base);
+  }
+  const fresh = await getDoc(ref);
+  profile = { uid: u.uid, ...fresh.data() };
+  if (profile.admin) toast('Welcome! You are the first user, so you are the admin.');
+}
+
+/* ---------- auth ---------- */
+const authErrors = {
+  'auth/invalid-credential': 'Wrong email or password.',
+  'auth/wrong-password': 'Wrong email or password.',
+  'auth/user-not-found': 'No account with that email.',
+  'auth/email-already-in-use': 'That email is already registered.',
+  'auth/weak-password': 'Password must be at least 6 characters.',
+  'auth/invalid-email': 'That email address is not valid.',
+  'auth/too-many-requests': 'Too many attempts. Try again later.',
+  'auth/operation-not-allowed': 'Email/Password sign-in is not enabled in Firebase Console → Authentication → Sign-in method.',
+  'auth/network-request-failed': 'Network error. Check your connection.',
+  'auth/unauthorized-domain': 'This domain is not authorized. Add it in Firebase Console → Authentication → Settings → Authorized domains.'
+};
+let authMode = 'login';
+function openAuth(mode = 'login', msg = '') {
+  authMode = mode;
+  const reg = mode === 'register';
+  $('#mbox').innerHTML = `
+    <button class="linkbtn x" data-action="close-modal" aria-label="Close">×</button>
+    <h2>${reg ? 'Create your account' : 'Sign in'}</h2>
+    ${msg ? `<div class="msg">${esc(msg)}</div>` : ''}
+    <div id="autherr"></div>
+    <form id="authForm" autocomplete="on">
+      ${reg ? `<div class="field"><label>Display name</label><input type="text" name="username" maxlength="32" required></div>` : ''}
+      <div class="field"><label>Email</label><input type="email" name="email" required autocomplete="email"></div>
+      <div class="field"><label>Password</label><input type="password" name="password" minlength="6" required autocomplete="${reg ? 'new-password' : 'current-password'}"></div>
+      <button class="btn blue" style="width:100%" type="submit">${reg ? 'Create account' : 'Sign in'}</button>
+    </form>
+    <p class="note" style="margin-top:14px">
+      ${reg ? 'Already have an account? <a href="#" data-action="auth-switch" data-mode="login">Sign in</a>'
+            : 'New here? <a href="#" data-action="auth-switch" data-mode="register">Create a free account</a> · <a href="#" data-action="reset-pw">Forgot password?</a>'}
+    </p>`;
+  $('#modal').classList.add('open');
+}
+const closeModal = () => $('#modal').classList.remove('open');
+function needLogin(msg = 'Please sign in to do that.') { openAuth('login', msg); }
+
+async function handleAuthSubmit(form) {
+  const fd = new FormData(form);
+  const email = String(fd.get('email') || '').trim();
+  const password = String(fd.get('password') || '');
+  const btn = form.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    if (authMode === 'register') {
+      const name = String(fd.get('username') || '').trim();
+      if (!name) throw { code: '', message: 'Please enter a display name.' };
+      pendingName = name;
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      try { await updateProfile(cred.user, { displayName: name }); } catch {}
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+    }
+    closeModal();
+  } catch (e) {
+    $('#autherr').innerHTML = `<div class="msg err">${esc(authErrors[e.code] || e.message || 'Authentication failed')}</div>`;
+    btn.disabled = false;
+  }
+}
+async function resetPw() {
+  const email = ($('#authForm [name=email]')?.value || '').trim();
+  if (!email) { $('#autherr').innerHTML = '<div class="msg err">Type your email above first.</div>'; return; }
+  try { await sendPasswordResetEmail(auth, email); $('#autherr').innerHTML = '<div class="msg">Password reset email sent. Check your inbox.</div>'; }
+  catch (e) { $('#autherr').innerHTML = `<div class="msg err">${esc(authErrors[e.code] || e.message)}</div>`; }
+}
+
+/* ---------- header ---------- */
+function renderHeader() {
+  const hash = location.hash.replace(/^#\/?/, '').split('/')[0] || 'store';
+  if (user && profile) {
+    const nm = profile.username || 'Player';
+    $('#userbox').innerHTML = `
+      <a href="#/profile" style="display:flex;align-items:center;gap:8px;color:#b8b6b4"><span class="avatar">${img(profile.avatarUrl) || esc(nm[0].toUpperCase())}</span>${esc(nm)}${isAdmin() ? '<span class="badge">ADMIN</span>' : ''}</a>
+      <button class="linkbtn" data-action="logout">Logout</button>`;
+  } else if (user) {
+    $('#userbox').innerHTML = `<button class="linkbtn" data-action="logout">Logout</button>`;
+  } else {
+    $('#userbox').innerHTML = `<button class="linkbtn" data-action="login-open">Login</button><span style="color:#555">|</span><button class="btn-install" data-action="register-open">Register</button>`;
+  }
+  const links = [['store', 'Store'], ['library', 'Library'], ['wishlist', 'Wishlist'], ['profile', 'Profile']];
+  if (isAdmin()) links.push(['admin', 'Admin Panel']);
+  $('#nav').innerHTML = links.map(([h, t]) => `<a href="#/${h}" class="${hash === h || (hash === 'game' && h === 'store') ? 'active' : ''}">${t}</a>`).join('');
+}
+
+/* ---------- router ---------- */
+function route() {
+  clearInterval(carTimer);
+  const [, page = 'store', arg] = location.hash.replace(/^#/, '').split('/');
+  renderHeader();
+  window.scrollTo(0, 0);
+  if (!authReady) { app.innerHTML = '<div class="empty">Loading…</div>'; return; }
+  switch (page) {
+    case 'game': return renderGame(arg);
+    case 'library': return renderLibrary(arg);
+    case 'wishlist': return renderWishlist();
+    case 'profile': return renderProfile();
+    case 'admin': return renderAdmin();
+    default: return renderStore();
+  }
+}
+window.addEventListener('hashchange', route);
+
+const gate = (title, text) => `<div class="panel empty"><h2>${esc(title)}</h2><p>${esc(text)}</p><button class="btn blue" data-action="login-open">Sign in</button> <button class="btn grey" data-action="register-open">Create account</button></div>`;
+
+/* ---------- store ---------- */
+function gameCard(g) {
+  return `<a class="card" href="#/game/${esc(g.id)}">
+    <div class="cimg">${img(g.headerImage, g.title)}</div>
+    <div class="cinfo"><div class="ctitle">${esc(g.title)}</div><div class="ctags">${esc((g.genres || []).slice(0, 3).join(', '))}</div></div>
+    <div class="cprice"><span class="price">${library.has(g.id) ? 'In Library' : fmtPrice(g.price)}</span></div></a>`;
+}
+function filteredGames() {
+  const q = storeQ.trim().toLowerCase();
+  return games.filter(g =>
+    (!storeGenre || (g.genres || []).includes(storeGenre)) &&
+    (!q || (g.title || '').toLowerCase().includes(q) || (g.tagline || '').toLowerCase().includes(q) || (g.developer || '').toLowerCase().includes(q)));
+}
+function drawCarousel() {
+  const el = $('#car'); if (!el || !carList.length) return;
+  carIdx = carIdx % carList.length;
+  const g = carList[carIdx];
+  el.innerHTML = `
+    <a class="car-main" href="#/game/${esc(g.id)}">${img(g.headerImage, g.title)}
+      <div class="car-over"><h3>${esc(g.title)}</h3><div>${esc(g.tagline || '')}</div><div style="margin-top:6px"><span class="price">${fmtPrice(g.price)}</span></div></div></a>
+    <div class="car-side">${carList.map((x, i) => `<button class="car-item ${i === carIdx ? 'on' : ''}" data-action="car-go" data-i="${i}">${esc(x.title)}</button>`).join('')}</div>`;
+}
+function renderStore() {
+  if (!games.length) {
+    app.innerHTML = `<div class="panel empty"><h2>The store is empty</h2><p>${isAdmin() ? 'Add your first game in the Admin Panel.' : 'No games have been added yet. Check back soon!'}</p>${isAdmin() ? '<a class="btn" href="#/admin">Open Admin Panel</a>' : ''}</div>`;
+    return;
+  }
+  const featured = games.filter(g => g.featured);
+  carList = (featured.length ? featured : games).slice(0, 5);
+  carIdx = 0;
+  const genres = [...new Set(games.flatMap(g => g.genres || []))].sort();
+  app.innerHTML = `
+    <h2 class="sec">Featured &amp; Recommended</h2>
+    <div class="car" id="car"></div>
+    <div class="toolbar">
+      <input id="storeSearch" class="input" placeholder="Search the store" value="${esc(storeQ)}" style="min-width:220px">
+      <div class="chips"><button class="chip ${storeGenre ? '' : 'on'}" data-action="genre" data-g="">All</button>${genres.map(x => `<button class="chip ${storeGenre === x ? 'on' : ''}" data-action="genre" data-g="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    </div>
+    <h2 class="sec">Browse games</h2>
+    <div class="grid" id="grid"></div>`;
+  drawCarousel(); drawGrid();
+  if (carList.length > 1) carTimer = setInterval(() => { carIdx++; drawCarousel(); }, 6000);
+}
+function drawGrid() {
+  const el = $('#grid'); if (!el) return;
+  const list = filteredGames();
+  el.innerHTML = list.length ? list.map(gameCard).join('') : '<div class="empty" style="grid-column:1/-1">No games match your search.</div>';
+  document.querySelectorAll('[data-action=genre]').forEach(b => b.classList.toggle('on', b.dataset.g === storeGenre));
+}
+
+/* ---------- game page ---------- */
+function renderGame(id) {
+  const g = gameById(id);
+  if (!g) { app.innerHTML = '<div class="panel empty"><h2>Game not found</h2><a href="#/store">Back to store</a></div>'; return; }
+  const owned = library.has(g.id), wished = wishlist.has(g.id);
+  const shots = (g.screenshots || []).map(safeUrl).filter(Boolean);
+  const first = shots[0] || safeUrl(g.headerImage);
+  app.innerHTML = `
+    <div class="note"><a href="#/store">All Games</a>${(g.genres || [])[0] ? ' &gt; ' + esc(g.genres[0]) : ''} &gt; ${esc(g.title)}</div>
+    <div class="gtitle">${esc(g.title)}</div>
+    <div class="gwrap">
+      <div class="gmedia">
+        <div class="gmain" id="gmain">${first ? `<img src="${esc(first)}" alt="">` : ''}</div>
+        ${shots.length ? `<div class="shots">${shots.map(s => `<img src="${esc(s)}" alt="" data-action="shot" data-src="${esc(s)}">`).join('')}</div>` : ''}
+      </div>
+      <div class="gside">
+        <div class="hdr" style="background:#12202e">${img(g.headerImage, g.title).replace('<img ', '<img class="hdr" ')}</div>
+        <p>${esc(g.tagline || '')}</p>
+        <div class="meta"><b>RELEASE DATE:</b> ${esc(g.releaseDate || 'TBA')}<br><b>DEVELOPER:</b> ${esc(g.developer || '—')}<br><b>PUBLISHER:</b> ${esc(g.publisher || '—')}</div>
+        <div>${(g.genres || []).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+      </div>
+    </div>
+    <div class="buybox">
+      <h3>${owned ? esc(g.title) + ' is in your library' : (Number(g.price) > 0 ? 'Buy ' + esc(g.title) : 'Play ' + esc(g.title))}</h3>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        ${owned ? '' : `<span class="price" style="font-size:15px">${fmtPrice(g.price)}</span>`}
+        ${owned ? `<a class="btn" href="#/library/${esc(g.id)}">View in Library</a>`
+                : `<button class="btn" data-action="add-lib" data-id="${esc(g.id)}">${Number(g.price) > 0 ? 'Add to Library' : 'Play Game'}</button>`}
+        ${owned ? '' : `<button class="btn grey" data-action="${wished ? 'unwish' : 'wish'}" data-id="${esc(g.id)}">${wished ? '✓ On Wishlist' : 'Add to Wishlist'}</button>`}
+      </div>
+    </div>
+    <h2 class="sec">About this game</h2>
+    <div class="panel desc">${esc(g.description || g.tagline || 'No description.')}</div>
+    ${Number(g.price) > 0 ? '<p class="note">Demo store: adding a paid game to your library does not charge any real money.</p>' : ''}`;
+}
+
+/* ---------- library ---------- */
+function renderLibrary(selId) {
+  if (!user) { app.innerHTML = gate('Your Library', 'Sign in to see and manage the games you own.'); return; }
+  const owned = games.filter(g => library.has(g.id));
+  if (!owned.length) {
+    app.innerHTML = `<div class="panel empty"><h2>Your library is empty</h2><p>Add games from the store and they will show up here.</p><a class="btn" href="#/store">Browse the store</a></div>`;
+    return;
+  }
+  const sel = owned.find(g => g.id === selId) || owned[0];
+  const q = libQ.trim().toLowerCase();
+  const list = owned.filter(g => !q || g.title.toLowerCase().includes(q));
+  app.innerHTML = `
+    <div class="lib">
+      <div class="lib-side">
+        <input id="libSearch" class="input" placeholder="Search your games" value="${esc(libQ)}">
+        <div class="lib-list" id="libList">${libListHtml(list, sel.id)}</div>
+        <div class="note" style="padding:8px 10px">${owned.length} game${owned.length === 1 ? '' : 's'}</div>
+      </div>
+      <div class="lib-main">
+        <div class="lib-hero">${img(sel.headerImage, sel.title)}</div>
+        <div class="lib-body">
+          <h1>${esc(sel.title)}</h1>
+          <div class="actions">
+            <button class="btn big" data-action="play" data-id="${esc(sel.id)}">▶ PLAY</button>
+            <a class="btn grey" href="#/game/${esc(sel.id)}" style="align-self:center">Store page</a>
+            <button class="btn red sm" data-action="remove-lib" data-id="${esc(sel.id)}" style="align-self:center">Remove from library</button>
+          </div>
+          <div class="meta"><b>DEVELOPER:</b> ${esc(sel.developer || '—')} &nbsp; <b>PUBLISHER:</b> ${esc(sel.publisher || '—')} &nbsp; <b>RELEASED:</b> ${esc(sel.releaseDate || 'TBA')}</div>
+          <p class="desc">${esc(sel.tagline || '')}</p>
+        </div>
+      </div>
+    </div>`;
+}
+const libListHtml = (list, selId) => list.map(g => `<a class="lib-item ${g.id === selId ? 'on' : ''}" href="#/library/${esc(g.id)}"><span class="mini-wrap">${img(g.headerImage).replace('<img ', '<img class="mini" ')}</span>${esc(g.title)}</a>`).join('') || '<div class="empty">No matches</div>';
+
+/* ---------- wishlist ---------- */
+function renderWishlist() {
+  if (!user) { app.innerHTML = gate('Your Wishlist', 'Sign in to keep a wishlist of games you want.'); return; }
+  const list = games.filter(g => wishlist.has(g.id) && !library.has(g.id));
+  app.innerHTML = `<h2 class="sec">Your Wishlist</h2>` + (list.length ? `<div class="grid">${list.map(gameCard).join('')}</div>` : '<div class="panel empty">Nothing on your wishlist yet.<br><a href="#/store">Browse the store</a></div>');
+}
+
+/* ---------- profile ---------- */
+function renderProfile() {
+  if (!user || !profile) { app.innerHTML = gate('Your Profile', 'Sign in to view and edit your profile.'); return; }
+  const nm = profile.username || 'Player';
+  app.innerHTML = `
+    <div class="panel">
+      <div class="prof">
+        <div class="prof-left"><div class="avatar big" style="margin:0 auto 10px">${img(profile.avatarUrl) || esc(nm[0].toUpperCase())}</div></div>
+        <div style="flex:1;min-width:240px">
+          <h1>${esc(nm)}${isAdmin() ? '<span class="badge">ADMIN</span>' : ''}</h1>
+          <div class="note">${esc(profile.email || user.email || '')} · Member since ${fmtDate(profile.createdAt)}</div>
+          <p>${esc(profile.bio || 'No bio yet.')}</p>
+          <div class="stats"><div><b>${library.size}</b>Games</div><div><b>${wishlist.size}</b>Wishlist</div></div>
+        </div>
+      </div>
+    </div>
+    <h2 class="sec">Edit profile</h2>
+    <form class="panel" id="profileForm">
+      <div class="row2">
+        <div class="field"><label>Display name</label><input type="text" name="username" maxlength="32" required value="${esc(profile.username)}"></div>
+        <div class="field"><label>Avatar image URL</label><input type="text" name="avatarUrl" placeholder="https://…" value="${esc(profile.avatarUrl)}"></div>
+      </div>
+      <div class="field"><label>Bio</label><textarea name="bio" maxlength="500">${esc(profile.bio)}</textarea></div>
+      <button class="btn" type="submit">Save changes</button>
+      <button class="btn grey" type="button" data-action="send-reset">Send password reset email</button>
+    </form>`;
+}
+
+/* ---------- admin ---------- */
+function renderAdmin() {
+  if (!isAdmin()) { app.innerHTML = '<div class="panel empty"><h2>Admins only</h2><p>You do not have access to this page.</p></div>'; return; }
+  app.innerHTML = `
+    <h1>Admin Panel</h1>
+    <div class="tabs"><button class="${adminTab === 'games' ? 'on' : ''}" data-action="admin-tab" data-t="games">Games</button><button class="${adminTab === 'users' ? 'on' : ''}" data-action="admin-tab" data-t="users">Users &amp; Admins</button></div>
+    <div id="adminBody"></div>`;
+  if (adminTab === 'users') drawAdminUsers(); else drawAdminGames();
+}
+function drawAdminGames() {
+  const body = $('#adminBody'); if (!body) return;
+  const e = editing;
+  const form = e ? `
+    <form class="panel" id="gameForm" data-id="${esc(e.id || '')}" style="margin-bottom:16px">
+      <h3>${e.id ? 'Edit game' : 'Add a new game'}</h3>
+      <div class="row2">
+        <div class="field"><label>Title *</label><input type="text" name="title" required maxlength="120" value="${esc(e.title)}"></div>
+        <div class="field"><label>Price (USD, 0 = free)</label><input type="number" name="price" min="0" step="0.01" value="${esc(e.price ?? 0)}"></div>
+      </div>
+      <div class="field"><label>Short description</label><input type="text" name="tagline" maxlength="300" value="${esc(e.tagline)}"></div>
+      <div class="field"><label>Full description</label><textarea name="description" style="min-height:140px">${esc(e.description)}</textarea></div>
+      <div class="field"><label>Header / capsule image URL</label><input type="text" name="headerImage" placeholder="https://…" value="${esc(e.headerImage)}"></div>
+      <div class="field"><label>Screenshot URLs (one per line)</label><textarea name="screenshots">${esc((e.screenshots || []).join('\n'))}</textarea></div>
+      <div class="row2">
+        <div class="field"><label>Genres / tags (comma separated)</label><input type="text" name="genres" value="${esc((e.genres || []).join(', '))}"></div>
+        <div class="field"><label>Release date</label><input type="date" name="releaseDate" value="${esc(e.releaseDate)}"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Developer</label><input type="text" name="developer" value="${esc(e.developer)}"></div>
+        <div class="field"><label>Publisher</label><input type="text" name="publisher" value="${esc(e.publisher)}"></div>
+      </div>
+      <div class="field"><label>Play / download URL (optional)</label><input type="text" name="playUrl" placeholder="https://…" value="${esc(e.playUrl)}"></div>
+      <div class="field"><label><input type="checkbox" name="featured" ${e.featured ? 'checked' : ''}> Feature on the store front carousel</label></div>
+      <button class="btn" type="submit">${e.id ? 'Save changes' : 'Add game'}</button>
+      <button class="btn grey" type="button" data-action="g-cancel">Cancel</button>
+    </form>` : '';
+  body.innerHTML = `
+    ${form}
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+      <button class="btn" data-action="g-new">+ Add game</button>
+      <button class="btn grey" data-action="seed">Add sample games</button>
+    </div>
+    <div class="panel scroll"><table>
+      <tr><th></th><th>Title</th><th>Price</th><th>Featured</th><th></th></tr>
+      ${games.map(g => `<tr><td><div class="thumb" style="background:#12202e;width:80px;height:38px;overflow:hidden">${img(g.headerImage).replace('<img ', '<img class="thumb" ')}</div></td><td>${esc(g.title)}</td><td>${fmtPrice(g.price)}</td><td>${g.featured ? '★' : ''}</td>
+        <td style="text-align:right;white-space:nowrap"><button class="btn sm grey" data-action="g-edit" data-id="${esc(g.id)}">Edit</button> <button class="btn sm red" data-action="g-del" data-id="${esc(g.id)}">Delete</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty">No games yet.</td></tr>'}
+    </table></div>`;
+}
+async function drawAdminUsers() {
+  const body = $('#adminBody'); if (!body) return;
+  body.innerHTML = '<div class="empty">Loading users…</div>';
+  try { await loadUsers(); } catch (e) { dbErr(e); return; }
+  body.innerHTML = `
+    <input id="userSearch" class="input" placeholder="Search by name or email" style="margin-bottom:10px;min-width:260px">
+    <div class="panel scroll"><table id="userTable"></table></div>
+    <p class="note">Admins can add and edit games and promote or demote other users. The first account ever created is admin automatically.</p>`;
+  drawUserRows('');
+}
+function drawUserRows(q) {
+  const t = $('#userTable'); if (!t) return;
+  q = q.trim().toLowerCase();
+  const list = usersList.filter(u => !q || (u.username || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q));
+  t.innerHTML = `<tr><th>User</th><th>Email</th><th>Joined</th><th>Role</th><th></th></tr>` + list.map(u => {
+    const me = u.uid === user.uid;
+    return `<tr><td>${esc(u.username)}</td><td>${esc(u.email)}</td><td>${fmtDate(u.createdAt)}</td><td>${u.admin ? '<span class="badge" style="margin:0">ADMIN</span>' : 'User'}</td>
+      <td style="text-align:right">${me ? '<span class="note">(you)</span>' : `<button class="btn sm ${u.admin ? 'red' : ''}" data-action="toggle-admin" data-uid="${esc(u.uid)}">${u.admin ? 'Remove admin' : 'Make admin'}</button>`}</td></tr>`;
+  }).join('');
+}
+
+const SAMPLES = [
+  { title: 'Neon Drifter', price: 14.99, genres: ['Racing', 'Indie'], developer: 'Afterglow Games', publisher: 'Afterglow Games', releaseDate: '2026-03-12', featured: true, tagline: 'Drift through a rain-soaked cyberpunk megacity at impossible speed.', description: 'Neon Drifter is an arcade racer set in a never-sleeping city of light.\n\nMaster drift physics, tune your car and take on rivals across 30 tracks.' },
+  { title: 'Hollow Citadel', price: 29.99, genres: ['RPG', 'Adventure'], developer: 'Mossbark Studio', publisher: 'Lantern Press', releaseDate: '2025-10-02', featured: true, tagline: 'Descend into a crumbling fortress and uncover what the kings buried.', description: 'A handcrafted action RPG with deep build choices, brutal bosses and a story that reacts to your decisions.' },
+  { title: 'Star Foundry', price: 39.99, genres: ['Strategy', 'Simulation'], developer: 'Orbital Forge', publisher: 'Orbital Forge', releaseDate: '2026-06-20', featured: true, tagline: 'Build factories on alien worlds and expand across the galaxy.', description: 'Design supply chains, defend your colonies and research new technology in this sprawling space strategy game.' },
+  { title: 'Pocket Garden', price: 0, genres: ['Casual', 'Free to Play'], developer: 'Bloom Works', publisher: 'Bloom Works', releaseDate: '2024-04-01', featured: false, tagline: 'A calm, cozy garden you can tend a few minutes a day.', description: 'Plant, water, and decorate a tiny garden. No timers, no stress.' },
+  { title: 'Glass Tide', price: 19.99, genres: ['Adventure', 'Puzzle'], developer: 'Saltwater Collective', publisher: 'Saltwater Collective', releaseDate: '2025-08-15', featured: false, tagline: 'Solve the mysteries of a flooded city, one tide at a time.', description: 'A narrative puzzle adventure where the sea level is your most important tool.' },
+  { title: 'Iron Meridian', price: 24.99, genres: ['Shooter', 'Action'], developer: 'Blackline Interactive', publisher: 'Blackline Interactive', releaseDate: '2026-01-30', featured: false, tagline: 'Fast tactical shooter with destructible arenas.', description: 'Squad-based 5v5 combat with unique operators and fully destructible maps.' }
+].map(s => {
+  const k = s.title.toLowerCase().replace(/\W+/g, '');
+  return { ...s, playUrl: '', headerImage: `https://picsum.photos/seed/${k}/920/430`, screenshots: [1, 2, 3].map(i => `https://picsum.photos/seed/${k}${i}/1280/720`) };
+});
+
+/* ---------- events ---------- */
+document.addEventListener('click', async ev => {
+  const el = ev.target.closest('[data-action]');
+  if (!el) { if (ev.target.id === 'modal') closeModal(); return; }
+  const a = el.dataset.action, id = el.dataset.id;
+  if (el.tagName === 'A') ev.preventDefault();
+  try {
+    switch (a) {
+      case 'close-modal': closeModal(); break;
+      case 'login-open': openAuth('login'); break;
+      case 'register-open': openAuth('register'); break;
+      case 'auth-switch': openAuth(el.dataset.mode); break;
+      case 'reset-pw': resetPw(); break;
+      case 'logout': await signOut(auth); location.hash = '#/store'; toast('Signed out'); break;
+      case 'car-go': carIdx = Number(el.dataset.i); drawCarousel(); break;
+      case 'genre': storeGenre = el.dataset.g; drawGrid(); break;
+      case 'shot': { const m = $('#gmain'); if (m) m.innerHTML = `<img src="${esc(el.dataset.src)}" alt="">`; break; }
+      case 'add-lib': {
+        if (!user) return needLogin('Create a free account or sign in to add games to your library.');
+        await setDoc(doc(db, 'users', user.uid, 'library', id), { gameId: id, addedAt: serverTimestamp() });
+        library.add(id);
+        if (wishlist.has(id)) { await deleteDoc(doc(db, 'users', user.uid, 'wishlist', id)); wishlist.delete(id); }
+        toast('Added to your library'); route(); break;
+      }
+      case 'wish': {
+        if (!user) return needLogin('Sign in to use your wishlist.');
+        await setDoc(doc(db, 'users', user.uid, 'wishlist', id), { gameId: id, addedAt: serverTimestamp() });
+        wishlist.add(id); toast('Added to wishlist'); route(); break;
+      }
+      case 'unwish':
+        await deleteDoc(doc(db, 'users', user.uid, 'wishlist', id)); wishlist.delete(id); toast('Removed from wishlist'); route(); break;
+      case 'remove-lib':
+        if (!confirm('Remove this game from your library?')) return;
+        await deleteDoc(doc(db, 'users', user.uid, 'library', id)); library.delete(id); toast('Removed from library'); location.hash = '#/library'; route(); break;
+      case 'play': {
+        const g = gameById(id); const u = safeUrl(g?.playUrl);
+        if (u) window.open(u, '_blank', 'noopener'); else toast(`Launching ${g ? g.title : 'game'}… (demo: no play link set)`);
+        break;
+      }
+      case 'send-reset':
+        await sendPasswordResetEmail(auth, user.email); toast('Password reset email sent'); break;
+      case 'admin-tab': adminTab = el.dataset.t; editing = null; renderAdmin(); break;
+      case 'g-new': editing = { price: 0, genres: [], screenshots: [] }; drawAdminGames(); window.scrollTo(0, 0); break;
+      case 'g-edit': editing = { ...gameById(id) }; drawAdminGames(); window.scrollTo(0, 0); break;
+      case 'g-cancel': editing = null; drawAdminGames(); break;
+      case 'g-del': {
+        const g = gameById(id);
+        if (!confirm(`Delete "${g?.title}" from the store? This cannot be undone.`)) return;
+        await deleteDoc(doc(db, 'games', id)); await loadGames(); toast('Game deleted'); drawAdminGames(); break;
+      }
+      case 'seed':
+        if (!confirm('Add 6 sample games to the store?')) return;
+        for (const s of SAMPLES) await addDoc(collection(db, 'games'), { ...s, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+        await loadGames(); toast('Sample games added'); drawAdminGames(); break;
+      case 'toggle-admin': {
+        const uid = el.dataset.uid; if (uid === user.uid) return;
+        const target = usersList.find(u => u.uid === uid);
+        const make = !target.admin;
+        if (!confirm(`${make ? 'Give admin rights to' : 'Remove admin rights from'} ${target.username || target.email}?`)) return;
+        await updateDoc(doc(db, 'users', uid), { admin: make });
+        target.admin = make; drawUserRows($('#userSearch')?.value || ''); toast(make ? 'Admin granted' : 'Admin removed'); break;
+      }
+    }
+  } catch (e) { dbErr(e); }
+});
+
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if (t.id === 'storeSearch') { storeQ = t.value; drawGrid(); }
+  else if (t.id === 'libSearch') {
+    libQ = t.value;
+    const q = libQ.trim().toLowerCase();
+    const sel = (location.hash.split('/')[2]) || '';
+    $('#libList').innerHTML = libListHtml(games.filter(g => library.has(g.id) && (!q || g.title.toLowerCase().includes(q))), sel);
+  } else if (t.id === 'userSearch') drawUserRows(t.value);
+});
+
+document.addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const f = ev.target;
+  try {
+    if (f.id === 'authForm') return handleAuthSubmit(f);
+    if (f.id === 'profileForm') {
+      const fd = new FormData(f);
+      const data = { username: String(fd.get('username')).trim().slice(0, 32), bio: String(fd.get('bio')).slice(0, 500), avatarUrl: safeUrl(fd.get('avatarUrl')) };
+      if (!data.username) return toast('Display name cannot be empty');
+      await updateDoc(doc(db, 'users', user.uid), data);
+      try { await updateProfile(auth.currentUser, { displayName: data.username }); } catch {}
+      profile = { ...profile, ...data }; toast('Profile saved'); route();
+    }
+    if (f.id === 'gameForm') {
+      if (!isAdmin()) return;
+      const fd = new FormData(f);
+      const price = Number(fd.get('price'));
+      if (!(price >= 0)) return toast('Price must be 0 or more');
+      const hdr = String(fd.get('headerImage') || '').trim();
+      if (hdr && !safeUrl(hdr)) return toast('Header image must be a valid http(s) URL');
+      const data = {
+        title: String(fd.get('title')).trim(),
+        tagline: String(fd.get('tagline')).trim(),
+        description: String(fd.get('description')).trim(),
+        price: Math.round(price * 100) / 100,
+        headerImage: hdr,
+        screenshots: String(fd.get('screenshots')).split('\n').map(safeUrl).filter(Boolean),
+        genres: String(fd.get('genres')).split(',').map(s => s.trim()).filter(Boolean),
+        developer: String(fd.get('developer')).trim(),
+        publisher: String(fd.get('publisher')).trim(),
+        releaseDate: String(fd.get('releaseDate')),
+        playUrl: safeUrl(fd.get('playUrl')),
+        featured: fd.get('featured') === 'on',
+        updatedAt: serverTimestamp()
+      };
+      if (!data.title) return toast('Title is required');
+      const gid = f.dataset.id;
+      if (gid) await setDoc(doc(db, 'games', gid), data, { merge: true });
+      else await addDoc(collection(db, 'games'), { ...data, createdAt: serverTimestamp() });
+      await loadGames(); editing = null; toast(gid ? 'Game updated' : 'Game added to the store'); drawAdminGames();
+    }
+  } catch (e) { dbErr(e); }
+});
+
+/* ---------- boot ---------- */
+const gamesPromise = loadGames().catch(e => { dbErr(e); });
+onAuthStateChanged(auth, async u => {
+  user = u;
+  try {
+    if (u) { await ensureProfile(u); await loadUserData(); }
+    else { profile = null; library = new Set(); wishlist = new Set(); }
+  } catch (e) { dbErr(e); }
+  await gamesPromise;
+  authReady = true;
+  route();
+});
+</script>
+</body>
+</html>
